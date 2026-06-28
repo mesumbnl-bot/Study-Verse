@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: StudyVerse API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User profile and auth
+  - name: quizzes
+    description: Quiz hub and categories
+  - name: sessions
+    description: Quiz sessions and answers
+  - name: flashcards
+    description: Flashcard management
+  - name: gamification
+    description: XP, coins, badges, leaderboard
+  - name: analytics
+    description: Progress and performance analytics
+  - name: notes
+    description: Study notes
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,525 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateMe
+      tags: [users]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/me/streak:
+    post:
+      operationId: claimDailyStreak
+      tags: [users]
+      summary: Claim or update daily streak
+      responses:
+        "200":
+          description: Streak result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakResult"
+
+  /quizzes:
+    get:
+      operationId: listQuizzes
+      tags: [quizzes]
+      summary: List quizzes with optional category filter
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of quizzes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quiz"
+    post:
+      operationId: createQuiz
+      tags: [quizzes]
+      summary: Create a quiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizInput"
+      responses:
+        "201":
+          description: Created quiz
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+
+  /quizzes/{id}:
+    get:
+      operationId: getQuiz
+      tags: [quizzes]
+      summary: Get a quiz by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quiz with questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizDetail"
+
+  /quizzes/categories:
+    get:
+      operationId: listQuizCategories
+      tags: [quizzes]
+      summary: List all quiz categories with counts
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizCategory"
+
+  /quizzes/featured:
+    get:
+      operationId: listFeaturedQuizzes
+      tags: [quizzes]
+      summary: Get featured/trending quizzes
+      responses:
+        "200":
+          description: Featured quizzes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Quiz"
+
+  /sessions:
+    post:
+      operationId: startSession
+      tags: [sessions]
+      summary: Start a new quiz session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List user's quiz sessions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}/submit:
+    post:
+      operationId: submitSession
+      tags: [sessions]
+      summary: Submit answers and complete a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionSubmit"
+      responses:
+        "200":
+          description: Session results with XP earned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResult"
+
+  /flashcards:
+    get:
+      operationId: listFlashcards
+      tags: [flashcards]
+      summary: List user's flashcards
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: bookmarked
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of flashcards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flashcard"
+    post:
+      operationId: createFlashcard
+      tags: [flashcards]
+      summary: Create a flashcard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlashcardInput"
+      responses:
+        "201":
+          description: Created flashcard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+
+  /flashcards/{id}:
+    patch:
+      operationId: updateFlashcard
+      tags: [flashcards]
+      summary: Update a flashcard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlashcardUpdate"
+      responses:
+        "200":
+          description: Updated flashcard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+    delete:
+      operationId: deleteFlashcard
+      tags: [flashcards]
+      summary: Delete a flashcard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /flashcards/{id}/bookmark:
+    patch:
+      operationId: toggleFlashcardBookmark
+      tags: [flashcards]
+      summary: Toggle bookmark on a flashcard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated flashcard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flashcard"
+
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [gamification]
+      summary: Get global leaderboard
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [daily, weekly, all-time]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Leaderboard entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  /badges:
+    get:
+      operationId: listBadges
+      tags: [gamification]
+      summary: List all badges and user's earned badges
+      responses:
+        "200":
+          description: Badges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Badge"
+
+  /daily-reward:
+    post:
+      operationId: claimDailyReward
+      tags: [gamification]
+      summary: Claim today's daily reward
+      responses:
+        "200":
+          description: Daily reward result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyReward"
+
+  /analytics/overview:
+    get:
+      operationId: getAnalyticsOverview
+      tags: [analytics]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsOverview"
+
+  /analytics/progress:
+    get:
+      operationId: getProgressData
+      tags: [analytics]
+      summary: Get daily progress data for charts
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [week, month]
+      responses:
+        "200":
+          description: Progress data points
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProgressPoint"
+
+  /analytics/subjects:
+    get:
+      operationId: getSubjectStats
+      tags: [analytics]
+      summary: Get per-subject accuracy stats
+      responses:
+        "200":
+          description: Subject stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectStat"
+
+  /notes:
+    get:
+      operationId: listNotes
+      tags: [notes]
+      summary: List user's notes
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: folder
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Note"
+    post:
+      operationId: createNote
+      tags: [notes]
+      summary: Create a note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteInput"
+      responses:
+        "201":
+          description: Created note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+
+  /notes/{id}:
+    get:
+      operationId: getNote
+      tags: [notes]
+      summary: Get a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+    patch:
+      operationId: updateNote
+      tags: [notes]
+      summary: Update a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteUpdate"
+      responses:
+        "200":
+          description: Updated note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Note"
+    delete:
+      operationId: deleteNote
+      tags: [notes]
+      summary: Delete a note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +566,429 @@ components:
       required:
         - status
 
+    User:
+      type: object
+      required: [id, username, email, xp, coins, level, streak, avatarUrl]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        xp:
+          type: integer
+        coins:
+          type: integer
+        level:
+          type: integer
+        streak:
+          type: integer
+        totalQuizzesTaken:
+          type: integer
+        accuracyRate:
+          type: number
+        rank:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    UserUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        avatarUrl:
+          type: string
+
+    StreakResult:
+      type: object
+      required: [streak, xpEarned, alreadyClaimed]
+      properties:
+        streak:
+          type: integer
+        xpEarned:
+          type: integer
+        alreadyClaimed:
+          type: boolean
+
+    Quiz:
+      type: object
+      required: [id, title, category, difficulty, questionCount, plays, rating]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+        subcategory:
+          type: ["string", "null"]
+        difficulty:
+          type: string
+        questionCount:
+          type: integer
+        plays:
+          type: integer
+        rating:
+          type: number
+        thumbnailUrl:
+          type: ["string", "null"]
+        xpReward:
+          type: integer
+        isFeatured:
+          type: boolean
+        createdAt:
+          type: string
+
+    QuizInput:
+      type: object
+      required: [title, category, difficulty]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        subcategory:
+          type: string
+        difficulty:
+          type: string
+        xpReward:
+          type: integer
+
+    QuizDetail:
+      type: object
+      required: [id, title, category, difficulty, questions]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+        difficulty:
+          type: string
+        xpReward:
+          type: integer
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Question"
+
+    Question:
+      type: object
+      required: [id, text, options, timeLimit]
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctIndex:
+          type: ["integer", "null"]
+        explanation:
+          type: ["string", "null"]
+        timeLimit:
+          type: integer
+
+    QuizCategory:
+      type: object
+      required: [name, quizCount, icon, color]
+      properties:
+        name:
+          type: string
+        quizCount:
+          type: integer
+        icon:
+          type: string
+        color:
+          type: string
+
+    Session:
+      type: object
+      required: [id, quizId, userId, status, score, startedAt]
+      properties:
+        id:
+          type: integer
+        quizId:
+          type: integer
+        quizTitle:
+          type: string
+        userId:
+          type: integer
+        status:
+          type: string
+        score:
+          type: integer
+        correctAnswers:
+          type: integer
+        totalQuestions:
+          type: integer
+        xpEarned:
+          type: integer
+        timeTaken:
+          type: ["integer", "null"]
+        startedAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+
+    SessionInput:
+      type: object
+      required: [quizId]
+      properties:
+        quizId:
+          type: integer
+
+    SessionSubmit:
+      type: object
+      required: [answers, timeTaken]
+      properties:
+        answers:
+          type: array
+          items:
+            type: integer
+        timeTaken:
+          type: integer
+
+    SessionResult:
+      type: object
+      required: [sessionId, score, correctAnswers, totalQuestions, xpEarned, coinsEarned, accuracy]
+      properties:
+        sessionId:
+          type: integer
+        score:
+          type: integer
+        correctAnswers:
+          type: integer
+        totalQuestions:
+          type: integer
+        accuracy:
+          type: number
+        xpEarned:
+          type: integer
+        coinsEarned:
+          type: integer
+        timeTaken:
+          type: integer
+        newLevel:
+          type: ["integer", "null"]
+        badgesEarned:
+          type: array
+          items:
+            type: string
+
+    Flashcard:
+      type: object
+      required: [id, front, back, category, isBookmarked, createdAt]
+      properties:
+        id:
+          type: integer
+        front:
+          type: string
+        back:
+          type: string
+        category:
+          type: string
+        isBookmarked:
+          type: boolean
+        difficulty:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    FlashcardInput:
+      type: object
+      required: [front, back, category]
+      properties:
+        front:
+          type: string
+        back:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+
+    FlashcardUpdate:
+      type: object
+      properties:
+        front:
+          type: string
+        back:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+
+    LeaderboardEntry:
+      type: object
+      required: [rank, userId, username, xp, level, avatarUrl]
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        xp:
+          type: integer
+        level:
+          type: integer
+        streak:
+          type: integer
+        quizzesTaken:
+          type: integer
+
+    Badge:
+      type: object
+      required: [id, name, description, icon, rarity, isEarned]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        rarity:
+          type: string
+        isEarned:
+          type: boolean
+        earnedAt:
+          type: ["string", "null"]
+        requirement:
+          type: string
+
+    DailyReward:
+      type: object
+      required: [coinsEarned, xpEarned, alreadyClaimed, streakDay]
+      properties:
+        coinsEarned:
+          type: integer
+        xpEarned:
+          type: integer
+        alreadyClaimed:
+          type: boolean
+        streakDay:
+          type: integer
+        bonusMultiplier:
+          type: number
+
+    AnalyticsOverview:
+      type: object
+      required: [totalXP, totalQuizzesTaken, totalCorrectAnswers, overallAccuracy, currentStreak, longestStreak, level, rank, weeklyXP, monthlyQuizzes]
+      properties:
+        totalXP:
+          type: integer
+        totalQuizzesTaken:
+          type: integer
+        totalCorrectAnswers:
+          type: integer
+        overallAccuracy:
+          type: number
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        level:
+          type: integer
+        rank:
+          type: integer
+        weeklyXP:
+          type: integer
+        monthlyQuizzes:
+          type: integer
+
+    ProgressPoint:
+      type: object
+      required: [date, xp, quizzesTaken, accuracy]
+      properties:
+        date:
+          type: string
+        xp:
+          type: integer
+        quizzesTaken:
+          type: integer
+        accuracy:
+          type: number
+
+    SubjectStat:
+      type: object
+      required: [subject, accuracy, quizzesTaken, totalQuestions, correctAnswers]
+      properties:
+        subject:
+          type: string
+        accuracy:
+          type: number
+        quizzesTaken:
+          type: integer
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+
+    Note:
+      type: object
+      required: [id, title, content, folder, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        folder:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    NoteInput:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        folder:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    NoteUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        folder:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string

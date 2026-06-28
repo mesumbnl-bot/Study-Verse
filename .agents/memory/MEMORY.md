@@ -1,0 +1,2 @@
+- [StudyVerse architecture](studyverse-arch.md) — key decisions: DEFAULT_USER_ID=1, contract-first API, glass theme, named gamification router exports.
+- [StudyVerse gotchas](studyverse-gotchas.md) — API rebuild required after route changes; analytics subjects needs Drizzle leftJoin not raw SQL; claimDailyReward takes void.

@@ -1,0 +1,198 @@
+🌟 Website Name
+
+StudyVerse – Learn Smarter, Grow Faster
+
+🎯 Website Idea
+
+Ek premium AI-powered study platform banana hai jo Duolingo + Quizizz + Kahoot + Khan Academy + Coursera jaisa feel de.
+
+Website beginner project nahi lagni chahiye. Bilkul professional SaaS product jaisi honi chahiye.
+
+👤 User System
+Login
+Signup
+Google Login
+Forgot Password
+Email Verification
+Profile
+Avatar Upload
+XP
+Coins
+Level
+Daily Streak
+🏠 Landing Page
+Hero Section
+Premium Navbar
+Smooth Animations
+Features
+Testimonials
+FAQ
+Pricing
+Contact
+Footer
+Dark/Light Mode
+📚 Quiz Hub
+NCERT Quiz
+Class 6–12
+Science
+Maths
+English
+SST
+Physics
+Chemistry
+Biology
+GK Quiz
+History
+Geography
+Sports
+Science
+Current Affairs
+India
+World
+IQ Quiz
+Logical Reasoning
+Verbal Ability
+Mental Maths
+Pattern Recognition
+Brain Games
+Coding Quiz
+HTML
+CSS
+JavaScript
+React
+Python
+Java
+C++
+SQL
+Git
+⚔️ Quiz Battle
+1 vs 1 Battle
+Multiplayer Room
+Invite Friend
+Random Match
+Live Timer
+Live Score
+Winner Animation
+Tournament Mode
+🎮 Gamification
+XP
+Coins
+Levels
+Badges
+Achievements
+Daily Reward
+Daily Mission
+Daily Challenge
+Spin Wheel
+Leaderboard
+Study Streak
+📖 Flashcards
+AI Flashcards
+Manual Flashcards
+Revision Mode
+Bookmark
+Favorite
+Categories
+🤖 AI Features
+AI Quiz Generator
+AI Question Generator
+AI Study Planner
+AI Flashcard Generator
+AI Weak Topic Detection
+AI Daily Study Plan
+AI Performance Analysis
+📝 Notes
+Rich Text Editor
+Image Support
+PDF Export
+Auto Save
+Folder System
+Search Notes
+📅 Calendar
+Study Planner
+Exam Schedule
+Reminder
+Assignment
+Daily Planner
+📊 Analytics
+Daily Progress
+Weekly Progress
+Monthly Progress
+Subject Wise Graph
+Pie Chart
+Bar Chart
+Heatmap
+Accuracy Graph
+🏆 Certificates
+Auto Generate Certificate
+PDF Download
+Share Certificate
+👥 Community
+Friends
+Follow
+Study Groups
+Share Results
+Comments
+👑 Admin Panel
+Dashboard
+Manage Users
+Manage Questions
+Manage Subjects
+Manage Reports
+Analytics
+Delete User
+⚙️ Settings
+Dark Mode
+Light Mode
+Language
+Theme
+Notifications
+Security
+Privacy
+Delete Account
+🎨 Design
+Glassmorphism
+Premium UI
+Smooth Animations
+Framer Motion
+Responsive
+Modern Fonts
+Animated Background
+Beautiful Icons
+Loading Skeleton
+Custom Cursor
+Floating Effects
+📱 Mobile Version
+100% Responsive
+Mobile Navigation
+Swipe Support
+Touch Friendly
+🔒 Security
+JWT Login
+Protected Routes
+Input Validation
+Secure API
+Password Encryption
+💾 Database
+Users
+Quiz
+Questions
+Flashcards
+Notes
+Progress
+Leaderboard
+Badges
+Certificates
+🌐 Extra Features
+Global Search
+Voice Search
+Multi Language
+Offline Mode
+PWA
+SEO Optimized
+Fast Loading
+Keyboard Shortcuts
+Notifications
+Backup & Restore
+Export PDF
+Export CSV
