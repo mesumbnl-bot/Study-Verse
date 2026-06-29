@@ -24,6 +24,8 @@ export const questionsTable = pgTable("questions", {
   options: text("options").notNull(),
   correctIndex: integer("correct_index").notNull(),
   explanation: text("explanation"),
+  difficulty: text("difficulty").notNull().default("medium"),
+  topic: text("topic").notNull().default("General"),
   timeLimit: integer("time_limit").notNull().default(30),
   position: integer("position").notNull().default(0),
 });
@@ -32,5 +34,6 @@ export const insertQuizSchema = createInsertSchema(quizzesTable).omit({ id: true
 export const insertQuestionSchema = createInsertSchema(questionsTable).omit({ id: true });
 
 export type InsertQuiz = z.infer<typeof insertQuizSchema>;
+export type InsertQuestion = z.infer<typeof insertQuestionSchema>;
 export type Quiz = typeof quizzesTable.$inferSelect;
 export type Question = typeof questionsTable.$inferSelect;
